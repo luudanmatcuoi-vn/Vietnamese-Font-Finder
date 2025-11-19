@@ -97,6 +97,7 @@ def index():
 def upload_image():
     try:
         threshold = int(request.form.get('threshold', 100))
+        rotate_angle = int(request.form.get('rotate', 0))
         
         if 'file' not in request.files:
             return jsonify({'error': 'No file uploaded'}), 400
@@ -105,8 +106,11 @@ def upload_image():
         if file.filename == '':
             return jsonify({'error': 'No file selected'}), 400
         
-        # Read and process the uploaded image
+        # Read the uploaded image
         img = Image.open(file.stream)
+        
+        if rotate_angle != 0:
+            img = img.rotate(-rotate_angle, expand=True, fillcolor='white')
         
         # Process with threshold (normal)
         image_array, processed_array = get_image_array(img, threshold, False)
